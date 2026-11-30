@@ -392,7 +392,7 @@ const NAMES={take:'Take-home',tax:'Income tax',med:'Medicare levy',hecs:'HECS',s
 const PER={weekly:52,fortnightly:26,semimonthly:24,monthly:12};
 const UNIT={weekly:'week',fortnightly:'fortnight',semimonthly:'pay',monthly:'month'};
 const HRS={weekly:38,fortnightly:76,semimonthly:82.33,monthly:164.67};
-let state={...DEFAULT},stage='upload',sel=0,hl=null,undo=[],M=null,CAR=null,growP=1;
+let state={...DEFAULT},stage='upload',sel=0,hl=null,undo=[],M=null,CAR=null,annual=false;
 const $=id=>document.getElementById(id);
 const fmt=n=>(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-AU');
 const f2=n=>n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -551,12 +551,11 @@ $('followBtn').onclick=async()=>{
  p2.classList.remove('printing');await wait(350);
  Snd.lift();await p2.animate([{transform:'none',opacity:1},{transform:'translateY(-30px) scale(.96)',opacity:0}],{duration:450,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).finished;
  p2.classList.remove('busy');
- const fl=$('s-flow');growP=0;growStart=0;$('flow').classList.add('pre');show('flow');render();
+ const fl=$('s-flow');intro={on:true,t0:1e15,hit:{}};annual=false;show('flow');render();
  fl.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'});
- $('steps').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:700,delay:900,easing:'ease-out',fill:'backwards'});
- await raf();growStart=performance.now();Snd.bloom();Snd.ambient(false);setTimeout(()=>Snd.music(true),900);
- await wait(1350);$('flow').classList.remove('pre');window.scrollTo(0,0);activeI=-1;updateActive();document.documentElement.classList.add('snap')};
-let growStart=0;
+ $('steps').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:800,delay:introTotal()-500,easing:'ease-out',fill:'backwards'});
+ await raf();intro.t0=performance.now();Snd.bloom();Snd.ambient(false);setTimeout(()=>Snd.music(true),introTotal()-300);
+ await wait(introTotal());window.scrollTo(0,0);activeI=-1;updateActive();document.documentElement.classList.add('snap')};
 $('slipwrap').style.opacity='';
 
 // ---- flow picture ----
@@ -565,51 +564,66 @@ const KEYS=['gross','sg','sac','car','carp','take','tax','med','hecs','mls'];
 let target={},shown=null,L=null,parts={};
 function layout(v,W,H){
  const narrow=W<520,Lm=narrow?70:120,R=narrow?96:150,bw=narrow?8:10,top=10,bot=10,x0=Lm,x1=W-R-bw;
- const groups=[{n:'Super',it:['sg','sac']},{n:'Car',it:['car','carp']},{n:'Bank',it:['take']},{n:'ATO',it:['tax','med','hecs','mls']}].map(g=>({n:g.n,it:g.it.filter(k=>v[k]>.5)})).filter(g=>g.it.length);
+ const groups=[{n:'Bank',it:['take']},{n:'Car',it:['car','carp']},{n:'ATO',it:['tax','med','hecs','mls']},{n:'Super',it:['sac','sg']}].map(g=>({n:g.n,it:g.it.filter(k=>v[k]>.5)})).filter(g=>g.it.length);
  const nItems=groups.reduce((a,g)=>a+g.it.length,0),gaps=(nItems-groups.length)*6+(groups.length-1)*30;
  const total=v.sg+v.gross+(v.mls>.5?v.mls:0),k=Math.max(0,H-top-bot-gaps)/Math.max(total,1);
  const items=[];let y=top;
  groups.forEach(g=>{g.it.forEach(key=>{const h=Math.max(v[key]*k,1.5);items.push({key,y,h,val:v[key]});y+=h+6});y+=24});
  const rb=y-30,leftH=(v.sg+v.gross)*k+30,lt=top+Math.max(0,(rb-top-leftH)/2);
- const src={sg:{y:lt,h:v.sg*k},gross:{y:lt+v.sg*k+30,h:v.gross*k}};
+ const src={gross:{y:lt,h:v.gross*k},sg:{y:lt+v.gross*k+30,h:v.sg*k}};
  const flows=[],it=key=>items.find(i=>i.key===key);
+ let c=src.gross.y;['take','car','carp','tax','med','hecs','sac'].forEach(key=>{const t=it(key);if(!t)return;const h=v[key]*k;flows.push({key,ys0:c,ys1:c+h,yt0:t.y,yt1:t.y+h});c+=h});
  if(it('sg'))flows.push({key:'sg',ys0:src.sg.y,ys1:src.sg.y+src.sg.h,yt0:it('sg').y,yt1:it('sg').y+it('sg').h});
- let c=src.gross.y;['sac','car','carp','take','tax','med','hecs'].forEach(key=>{const t=it(key);if(!t)return;const h=v[key]*k;flows.push({key,ys0:c,ys1:c+h,yt0:t.y,yt1:t.y+h});c+=h});
  return{W,H,narrow,x0,x1,bw,xm:(x0+bw+x1)/2,items,src,flows}}
 function placeLabels(items,H){
  const b=items.map(i=>({i,h:40,c:i.y+i.h/2}));let prev=-1e9;
  b.forEach(x=>{x.t=Math.max(x.c-x.h/2,prev+2);prev=x.t+x.h});
  let over=prev-(H-2);for(let j=b.length-1;j>=0&&over>0;j--){b[j].t-=over;over=j>0?b[j-1].t+b[j-1].h+2-b[j].t:0}
  if(b.length&&b[0].t<0){const s=-b[0].t;b.forEach(x=>x.t+=s)}return b}
+let intro={on:false,t0:0,hit:{}};
+const GP=700,STAG=230,FD=850,cl=v=>Math.max(0,Math.min(1,v)),eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;
+const introTotal=()=>GP+Math.max(0,((L&&L.flows.length)||8)-1)*STAG+FD+250;
 function drawFlow(){
  const W=flowSvg.clientWidth,H=flowSvg.clientHeight;if(!W||!H||!shown||!M)return;
- L=layout(shown,W,H);const{x0,x1,bw,xm,narrow}=L,af=narrow?17:22;let s=`<defs><clipPath id="grow"><rect x="0" y="0" width="${Math.max(0,x0+bw+(x1-x0-bw)*growP)}" height="${H}"/></clipPath></defs><g clip-path="url(#grow)" style="mix-blend-mode:multiply">`;
- let rib='';L.flows.forEach(f=>{const dim=hl&&hl!==f.key;rib+=`<path class="rb" data-k="${f.key}" fill="${SW[f.key]}" fill-opacity="${dim?.1:.5}" d="M${x0+bw},${f.ys0}C${xm},${f.ys0} ${xm},${f.yt0} ${x1},${f.yt0}L${x1},${f.yt1}C${xm},${f.yt1} ${xm},${f.ys1} ${x0+bw},${f.ys1}Z" style="cursor:pointer;transition:fill-opacity .35s"/>`});
- s+=`<g transform="translate(1.8,-1.3)" opacity=".4" pointer-events="none">${rib.replace(/class="rb" data-k="\w+" /g,'')}</g>`+rib;s+='</g>';
- [['sg',SW.sg],['gross',SW.ink]].forEach(([k,col])=>{const r=L.src[k];if(r.h<.5)return;s+=`<rect x="${x0}" y="${r.y}" width="${bw}" height="${Math.max(r.h,1.5)}" fill="${col}"/>`;const cy=r.y+r.h/2;
-  s+=`<text class="lbl" x="${x0-10}" y="${cy-6}" text-anchor="end" font-size="13" fill="${SW.ink}" opacity=".6" font-family="IBM Plex Mono">${k==='gross'?'pay':'+ super'}</text><text class="lbl" data-amt="${k}" x="${x0-10}" y="${cy+af-4}" text-anchor="end" font-size="${af}" font-weight="700" font-family="Doto,monospace" fill="${SW.ink}">${fmt(shown[k])}</text>`});
- const show_=growP>.98;
- L.items.forEach(i=>{const dim=hl&&hl!==i.key;s+=i.key==='mls'?`<rect data-k="mls" x="${x1+.75}" y="${i.y+.75}" width="${bw-1.5}" height="${Math.max(i.h-1.5,1)}" fill="none" stroke="${SW.mls}" stroke-width="1.5" stroke-dasharray="3 2"/>`:`<rect data-k="${i.key}" x="${x1}" y="${i.y}" width="${bw}" height="${i.h}" fill="${SW[i.key]}" opacity="${show_?(dim?.25:1):0}" style="cursor:pointer;transition:opacity .35s"/>`});
+ L=layout(shown,W,H);const{x0,x1,bw,xm,narrow}=L,af=narrow?17:22;
+ const T=intro.on?performance.now()-intro.t0:1e9,gp=Math.ceil(cl(T/GP)*16)/16,prog={},fi={};
+ L.flows.forEach((f,i)=>{fi[f.key]=i;prog[f.key]=eio(cl((T-(GP+i*STAG))/FD))});L.prog=prog;
+ const bp=k=>k==='mls'?cl((T-(GP+(L.flows.length-1)*STAG+FD))/300):cl(((prog[k]??1)-.72)/.28);
+ let s='<defs>'+L.flows.map(f=>`<clipPath id="cf-${f.key}"><rect x="${x0+bw-1}" y="0" width="${Math.max(0,(x1-x0-bw+2)*prog[f.key])}" height="${H}"/></clipPath>`).join('')+'</defs><g style="mix-blend-mode:multiply">';
+ L.flows.forEach(f=>{if(prog[f.key]<=0)return;const dim=hl&&hl!==f.key,d=`M${x0+bw},${f.ys0}C${xm},${f.ys0} ${xm},${f.yt0} ${x1},${f.yt0}L${x1},${f.yt1}C${xm},${f.yt1} ${xm},${f.ys1} ${x0+bw},${f.ys1}Z`;
+  s+=`<g clip-path="url(#cf-${f.key})"><path d="${d}" fill="${SW[f.key]}" fill-opacity="${dim?.04:.2}" transform="translate(1.8,-1.3)" pointer-events="none"/><path class="rb" data-k="${f.key}" fill="${SW[f.key]}" fill-opacity="${dim?.1:.5}" d="${d}" style="cursor:pointer;transition:fill-opacity .35s"/></g>`});
+ L.flows.forEach(f=>{const p=prog[f.key];if(p<=0||p>=1)return;const xs=x0+bw,fx=xs+(x1-xs)*p;let a=0,b=1;
+  for(let n=0;n<14;n++){const t=(a+b)/2,m=1-t,x=m*m*m*xs+3*m*m*t*xm+3*m*t*t*xm+t*t*t*x1;x<fx?a=t:b=t}
+  const t=a,m=1-t,yb=(p0,p1)=>m*m*m*p0+3*m*m*t*p0+3*m*t*t*p1+t*t*t*p1,y0=yb(f.ys0,f.yt0),y1=yb(f.ys1,f.yt1);
+  s+=`<rect x="${fx-2.5}" y="${y0}" width="3" height="${Math.max(y1-y0,1)}" fill="${SW[f.key]}"/><rect x="${fx-7}" y="${y0}" width="3" height="${Math.max(y1-y0,1)}" fill="${SW[f.key]}" opacity=".35"/>`});
+ s+='</g>';
+ const srcP={gross:gp,sg:fi.sg!==undefined?cl((T-(GP+fi.sg*STAG-320))/320):1};
+ [['gross',SW.ink],['sg',SW.sg]].forEach(([k,col])=>{const r=L.src[k];if(r.h<.5)return;const p=srcP[k];if(p<=0)return;
+  s+=`<rect x="${x0}" y="${r.y}" width="${bw}" height="${Math.max(r.h*p,1.5)}" fill="${col}"/>`;const cy=r.y+r.h/2;
+  s+=`<g opacity="${Math.min(1,p*1.6)}"><text x="${x0-10}" y="${cy-6}" text-anchor="end" font-size="13" fill="${SW.ink}" opacity=".6" font-family="IBM Plex Mono">${k==='gross'?(annual?'a year':'pay'):'+ super'}</text><text data-amt="${k}" x="${x0-10}" y="${cy+af-4}" text-anchor="end" font-size="${af}" font-weight="700" font-family="Doto,monospace" fill="${SW.ink}">${narrow&&annual?kfmt(shown[k]*p):fmt(shown[k]*p)}</text></g>`});
+ L.items.forEach(i=>{const dim=hl&&hl!==i.key,b=bp(i.key);if(b<=0)return;const h=i.h*b,y=i.y+(i.h-h)/2;
+  s+=i.key==='mls'?`<rect data-k="mls" x="${x1+.75}" y="${i.y+.75}" width="${bw-1.5}" height="${Math.max(i.h-1.5,1)}" fill="none" stroke="${SW.mls}" stroke-width="1.5" stroke-dasharray="3 2" opacity="${b}"/>`:`<rect data-k="${i.key}" x="${x1}" y="${y}" width="${bw}" height="${h}" fill="${SW[i.key]}" opacity="${dim?.25:1}" style="cursor:pointer;transition:opacity .35s"/>`});
  const lx=x1+bw+10;
- placeLabels(L.items,H).forEach(b=>{const i=b.i,cy=i.y+i.h/2,dim=hl&&hl!==i.key;
+ placeLabels(L.items,H).forEach(b=>{const i=b.i,cy=i.y+i.h/2,dim=hl&&hl!==i.key,p=bp(i.key);if(p<=0)return;
   const name=narrow?({take:'take-home',tax:'tax',med:'medicare',hecs:'hecs',sg:'super',sac:'sacrifice',car:'car',carp:'car, post',mls:'surcharge'})[i.key]:NAMES[i.key].toLowerCase();
-  const amt=i.key==='mls'?fmt(M.mls)+'/yr':fmt(i.val);
-  s+=`<g data-k="${i.key}" style="cursor:pointer" opacity="${dim?.3:1}"><text class="lbl" x="${lx}" y="${b.t+13}" font-size="13" fill="${SW.ink}" opacity=".6" font-family="IBM Plex Mono">${name}</text><text class="lbl" data-amt="${i.key}" x="${lx}" y="${b.t+16+af}" font-size="${af}" font-weight="700" font-family="Doto,monospace" fill="${SW.ink}">${amt}</text></g>`;
-  const ly=b.t+20;if(Math.abs(ly-cy)>6)s+=`<path d="M${x1+bw+1},${cy}L${lx-3},${ly}" stroke="${SW.ink}" stroke-opacity=".2" fill="none"/>`});
+  const amt=i.key==='mls'?(narrow?kfmt(M.mls):fmt(M.mls))+'/yr':fmt(i.val*p);
+  s+=`<g data-k="${i.key}" style="cursor:pointer" opacity="${(dim?.3:1)*p}"><text x="${lx}" y="${b.t+13}" font-size="13" fill="${SW.ink}" opacity=".6" font-family="IBM Plex Mono">${name}</text><text data-amt="${i.key}" x="${lx}" y="${b.t+16+af}" font-size="${af}" font-weight="700" font-family="Doto,monospace" fill="${SW.ink}">${amt}</text></g>`;
+  const ly=b.t+20;if(Math.abs(ly-cy)>6)s+=`<path d="M${x1+bw+1},${cy}L${lx-3},${ly}" stroke="${SW.ink}" stroke-opacity="${.2*p}" fill="none"/>`});
+ if(intro.on)L.flows.forEach((f,i)=>{if(prog[f.key]>=1&&!intro.hit[f.key]){intro.hit[f.key]=1;Snd.blip(i+2)}});
  flowSvg.innerHTML=s}
 function syncParts(){if(!L)return;L.flows.forEach(f=>{const n=Math.max(3,Math.round(240*(f.ys1-f.ys0)/Math.max(L.H,1)));const a=parts[f.key]||(parts[f.key]=[]);while(a.length<n)a.push({t:Math.random(),u:.06+Math.random()*.88,sp:.6+Math.random()*.7,r:1.2+Math.random()*.9,ph:Math.random()*6.28});a.length=n})}
 let lastT=0;
 function frame(t){
  const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;let redraw=false;
  if(stage==='flow'){
-  if(growStart&&growP<1){growP=Math.min(1,(t-growStart)/1300);growP=growP<1?growP:1;redraw=true}
+  if(intro.on){redraw=true;if(t-intro.t0>introTotal())intro.on=false}
   if(shown)KEYS.forEach(k=>{const d=(target[k]||0)-(shown[k]||0);if(Math.abs(d)>.3){shown[k]+=d*.16;redraw=true}else shown[k]=target[k]||0});
   if(redraw)drawFlow();
   if(L){syncParts();const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
-   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const{x0,x1,bw,xm}=L,xs=x0+bw,xmax=xs+(x1-xs)*growP;
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const{x0,x1,bw,xm}=L,xs=x0+bw;
    L.flows.forEach(f=>{ctx.fillStyle=SW[f.key];ctx.globalAlpha=hl&&hl!==f.key?.12:.95;
-    parts[f.key].forEach(q=>{q.t+=dt*.14*q.sp;if(q.t>1)q.t-=1;const T=q.t,m=1-T,ys=f.ys0+q.u*(f.ys1-f.ys0),yt=f.yt0+q.u*(f.yt1-f.yt0);
-     const x=m*m*m*xs+3*m*m*T*xm+3*m*T*T*xm+T*T*T*x1;if(x>xmax)return;const y=m*m*m*ys+3*m*m*T*ys+3*m*T*T*yt+T*T*T*yt;const dx=-3*m*m*xs+3*(m*m-2*m*T)*xm+3*(2*m*T-T*T)*xm+3*T*T*x1,dy=-3*m*m*ys+3*(m*m-2*m*T)*ys+3*(2*m*T-T*T)*yt+3*T*T*yt,a=Math.atan2(dy,dx)+Math.sin(t/260+q.ph)*.5,w=q.r*3.4,h=q.r*1.7;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(1,Math.cos(t/180+q.ph)*.5+.6);ctx.fillRect(-w/2,-h/2,w,h);ctx.globalAlpha*=.55;ctx.fillStyle='#fffdf5';ctx.fillRect(w/2-h*.9,-h*.28,h*.55,h*.56);ctx.restore();ctx.fillStyle=SW[f.key];ctx.globalAlpha=hl&&hl!==f.key?.12:.95})});
+    parts[f.key].forEach(q=>{q.t+=dt*.14*q.sp;if(q.t>1)q.t-=1;const pr=L.prog?L.prog[f.key]??1:1;if(pr<1)return;const T=q.t,m=1-T,ys=f.ys0+q.u*(f.ys1-f.ys0),yt=f.yt0+q.u*(f.yt1-f.yt0);
+     const x=m*m*m*xs+3*m*m*T*xm+3*m*T*T*xm+T*T*T*x1;const y=m*m*m*ys+3*m*m*T*ys+3*m*T*T*yt+T*T*T*yt;const dx=-3*m*m*xs+3*(m*m-2*m*T)*xm+3*(2*m*T-T*T)*xm+3*T*T*x1,dy=-3*m*m*ys+3*(m*m-2*m*T)*ys+3*(2*m*T-T*T)*yt+3*T*T*yt,a=Math.atan2(dy,dx)+Math.sin(t/260+q.ph)*.5,w=q.r*3.4,h=q.r*1.7;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(1,Math.cos(t/180+q.ph)*.5+.6);ctx.fillRect(-w/2,-h/2,w,h);ctx.globalAlpha*=.55;ctx.fillStyle='#fffdf5';ctx.fillRect(w/2-h*.9,-h*.28,h*.55,h*.56);ctx.restore();ctx.fillStyle=SW[f.key];ctx.globalAlpha=hl&&hl!==f.key?.12:.95})});
    ctx.globalAlpha=1}}
  requestAnimationFrame(frame)}
 const fro=new ResizeObserver(()=>drawFlow());fro.observe($('flowFig'));
@@ -634,7 +648,7 @@ function stepsHtml(){
  if(x.sac>.5)add('pay','sac',`${N(x.sac,'sac')} goes to super before tax.`,`Taxed at 15% inside super instead of ${pct(bracketRate(M.ti)+.02)}.`);
  add('pay','sg',`Your employer adds ${N(x.sg,'sg')} to super.`,'On top of your pay, every payday.');
  if(M.mls>0)add('pay','mls','One cost isn’t on the payslip at all.',`With no hospital cover, there’s a ${fmt(M.mls)} Medicare levy surcharge at tax time.`);
- add('pay','',`Over a year that’s ${N(M.grossT,'ink')} in, and ${N(M.takeT,'take')} take-home.`,state.bonus>0?`Including your ${kfmt(state.bonus)} bonus.`:'');
+ add('pay','year',`Over a year that’s ${N(M.grossT,'ink')} in, and ${N(M.takeT,'take')} take-home.`,state.bonus>0?`Including your ${kfmt(state.bonus)} bonus.`:'');
  if(CAR){const yrs=CAR.n+(CAR.n>1?' years':' year');
   add('car','',CAR.vs>0?`Over ${yrs}, leasing your car costs ${N(CAR.vs,'car')} less than buying it outright.`:`Over ${yrs}, buying your car outright costs ${N(-CAR.vs,'tax')} less than leasing it.`,'Either way you own it at the end and pay the running costs.');
   add('car','',`Bought outright, each $1 of car costs you $${CAR.per.toFixed(2)} of salary.`,'Tax comes out first. Through your pay it’s $1 for $1, and the GST comes back.');
@@ -647,7 +661,7 @@ function stepsHtml(){
 function renderSteps(){
  const html=stepsHtml(),box=$('steps');if(box._h===html)return;box._h=html;box.innerHTML=html;
  const st=[...box.querySelectorAll('.step')],col={car:SW.car,dist:SW.take,end:SW.ink};
- $('rail').innerHTML=st.map((e,i)=>`<button data-i="${i}" aria-label="${e.querySelector('h2').textContent.replace(/"/g,'')}" style="--c:${e.dataset.k?SW[e.dataset.k]:col[e.dataset.s]||SW.ink}"></button>`).join('');
+ $('rail').innerHTML=st.map((e,i)=>`<button data-i="${i}" aria-label="${e.querySelector('h2').textContent.replace(/"/g,'')}" style="--c:${(e.dataset.k&&SW[e.dataset.k])||col[e.dataset.s]||SW.ink}"></button>`).join('');
  activeI=-1;updateActive()}
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='edit')openD();else go('upload')});
 let activeI=-1,scene='pay',seen={};
@@ -661,7 +675,7 @@ function updateActive(){
  st.forEach((e,i)=>e.classList.toggle('on',i===best));
  document.querySelectorAll('#rail button').forEach((b,i)=>b.classList.toggle('on',i===best));
  setScene(st[best].dataset.s);
- const k=st[best].dataset.k||null;if(k!==hl){hl=k;drawFlow()}
+ const k0=st[best].dataset.k||null,yr=k0==='year',k=yr?null:k0;if(yr!==annual&&M){annual=yr;setTarget()}if(k!==hl){hl=k;drawFlow()}
  $('cue').classList.toggle('gone',best>0)}
 let lockUntil=0;
 function goStep(i){const st=document.querySelectorAll('.step');i=Math.max(0,Math.min(st.length-1,i));const r=st[i].getBoundingClientRect();lockUntil=performance.now()+700;
@@ -722,13 +736,15 @@ new ResizeObserver(()=>fitRcpt()).observe(document.querySelector('.scene[data-s=
 function printRcpt(){const w=$('rcptWrap'),r=$('rcpt');r.innerHTML=rcptHtml();fitRcpt();if(reduce||!w.animate)return;const h=r.offsetHeight,n=r.children.length;
  Snd.print(Math.min(n,12),110);w.animate([{height:'0px'},{height:h+'px'}],{duration:n*110,easing:`steps(${n},end)`})}
 
+function setTarget(){const x=M.pays[sel],T=k=>M.pays.reduce((a,p)=>a+(p[k]||0),0);
+ target=annual?{gross:M.grossT,sg:T('sg'),sac:T('sac'),car:T('car'),carp:T('carp'),take:M.takeT,tax:T('tax'),med:T('med'),hecs:T('hecs'),mls:M.mls}:{gross:x.gross,sg:x.sg,sac:x.sac,car:x.car,carp:x.carp,take:x.take,tax:x.tax,med:x.med,hecs:x.hecs,mls:M.mls/M.p}}
 // ---- render ----
 function render(){
  M=model(state);sel=stdIndex();syncInputs();
  if(stage==='slip'){buildSlip();return}
  if(stage!=='flow')return;
  CAR=carInfo();const x=M.pays[sel];
- target={gross:x.gross,sg:x.sg,sac:x.sac,car:x.car,carp:x.carp,take:x.take,tax:x.tax,med:x.med,hecs:x.hecs,mls:M.mls/M.p};
+ setTarget();
  if(!shown||reduce)shown={...target};
  renderSteps();drawFlow();renderCar();if(seen.dist)drawDist(false);if(seen.end){$('rcpt').innerHTML=rcptHtml();fitRcpt()}}
 
