@@ -130,7 +130,7 @@ input[type=range]{width:100%;margin:18px 0 6px;accent-color:var(--ink);height:28
 select{width:100%;margin-top:2px;min-height:42px;border:0;border-bottom:1.5px solid var(--line);background:none;font-size:16px;padding:0 2px;border-radius:0}
 select:focus-visible{outline:none;border-color:var(--ink)}
 /* payslip */
-.slipstage{padding:56px 0 96px}
+.slipstage{padding:56px 0 170px}
 .slipwrap{position:relative;width:min(600px,92vw);margin:-26px auto 0;overflow:hidden;z-index:-1;padding:0 4%}
 .paper{background:var(--paper);background-image:repeating-linear-gradient(var(--paper) 0 72px,var(--bar) 72px 144px);position:relative;padding:28px 44px 34px;color:var(--ink);font:400 15px/24px Doto,"IBM Plex Mono",monospace;text-transform:uppercase;box-shadow:0 18px 30px -20px #5b4f3a99}
 .paper::before,.paper::after{content:"";position:absolute;top:0;bottom:0;width:30px;background:radial-gradient(circle at 15px 12px,var(--desk) 4.5px,transparent 5px) 0 0/30px 24px}
@@ -144,9 +144,16 @@ select:focus-visible{outline:none;border-color:var(--ink)}
 .paper .dim{opacity:.55}
 .paper .gap{height:24px}
 .paper .net{font-size:19px;font-weight:700}
-.slipgo{text-align:center;margin-top:48px;opacity:0;transition:opacity .6s}
-.slipgo.on{opacity:1}
-.slipgo .row{margin-top:14px}
+.slipgo{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap;padding:40px 20px 24px;background:linear-gradient(transparent,var(--desk) 45%);transform:translateY(110%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.slipgo.on{transform:none}
+.slipgo .hint{font:500 13px "IBM Plex Mono",monospace;color:var(--soft);width:100%;text-align:center;margin-bottom:-6px}
+.slipgo.on #followBtn{animation:nudge 2.6s ease-in-out 1.2s infinite}
+@keyframes nudge{0%,70%,100%{box-shadow:0 4px 0 #b2a792,0 8px 14px -6px #5b4f3a88,inset 0 1px 0 #fff9,0 0 0 0 #0078bf00}80%{box-shadow:0 4px 0 #b2a792,0 8px 14px -6px #5b4f3a88,inset 0 1px 0 #fff9,0 0 0 10px #0078bf22}}
+#followBtn span{display:inline-block;animation:bob2 1.3s ease-in-out infinite}
+@keyframes bob2{50%{transform:translateX(4px)}}
+.paper{animation:sway 8s ease-in-out infinite;transform-origin:50% 0}
+@keyframes sway{0%,100%{transform:rotate(-.35deg)}50%{transform:rotate(.35deg)}}
+.ready .led{background:#7dff8a;box-shadow:0 0 8px #7dff8a;animation:blink 1.6s steps(2) infinite}
 /* flow story */
 .hdr{position:fixed;top:14px;right:18px;z-index:7;display:flex;align-items:center;gap:20px}
 .hbtn{border:0;background:none;font:500 14px "IBM Plex Mono",monospace;color:var(--ink);cursor:pointer;padding:10px 2px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:5px}
@@ -162,10 +169,34 @@ select:focus-visible{outline:none;border-color:var(--ink)}
 .toast.on{opacity:1}
 .dt{font:22px var(--serif);padding:0 4px}
 .mark{position:fixed;top:18px;left:22px;z-index:5;font:700 22px Doto,monospace;background:none;border:0;cursor:pointer;padding:4px}
-.story{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);background:var(--paper)}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);background:var(--paper)}
 .sticky{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;padding:72px clamp(20px,3vw,48px) 28px 8px;grid-column:2;grid-row:1}
 .steps{grid-column:1;grid-row:1;padding:0 clamp(20px,3vw,48px) 0 clamp(24px,5vw,80px)}
 .fig{position:relative;flex:1;min-height:320px}
+.scenes{position:relative;flex:1;min-height:320px}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .55s,transform .55s,visibility .55s}
+.scene.on{opacity:1;visibility:visible;transform:none}
+.scene[data-s=pay]{justify-content:stretch}
+.carv{display:grid;gap:22px;max-width:760px;width:100%}
+.slab{font:500 13px "IBM Plex Mono",monospace;color:var(--soft);margin:0 0 4px}
+.carv .frow{grid-template-columns:minmax(0,9em) minmax(0,1fr) 6.5em}
+.carv .tr{height:44px}
+.carv .keys{margin-top:4px}
+.scene[data-s=dist] .dist{flex:1;height:auto;margin:0;min-height:260px}
+.scene[data-s=dist] .src{margin-top:10px}
+.scene[data-s=end]{align-items:center}
+.rcptwrap{overflow:hidden;width:min(440px,100%);position:relative}
+.rcpt{background:var(--paper);background-image:repeating-linear-gradient(#efe9d9 0 66px,var(--bar) 66px 132px);padding:22px 40px 30px;font:400 14px/22px Doto,monospace;text-transform:uppercase;color:var(--ink);position:relative;box-shadow:0 18px 30px -20px #5b4f3a99;border:1px solid var(--line)}
+.rcpt::before,.rcpt::after{content:"";position:absolute;top:0;bottom:0;width:24px;background:radial-gradient(circle at 12px 11px,var(--paper) 4px,transparent 4.5px) 0 0/24px 22px;filter:brightness(.9)}
+.rcpt::before{left:0;border-right:1px dashed #c9c1ad}.rcpt::after{right:0;border-left:1px dashed #c9c1ad}
+.rl{display:flex;justify-content:space-between;gap:16px;opacity:.88}
+.rl.ctr{justify-content:center}.rl.k{font-weight:700}.rl.big{font-size:18px}.rl.dim{opacity:.55}
+.rg{height:22px}
+.rstamp{position:absolute;right:34px;bottom:18px;border:2.5px solid #b5432ecc;color:#b5432e;font:700 15px Doto,monospace;padding:6px 9px 4px;transform:rotate(-9deg);mix-blend-mode:multiply;opacity:.85}
+.endacts{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:30px}
+html.snap{scroll-snap-type:y mandatory}
+html.snap .step{scroll-snap-align:center}
+html.snap .endnote{scroll-snap-align:end}
 .fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .fig>canvas{pointer-events:none;mix-blend-mode:multiply}
 .strip{position:relative;height:92px;margin-top:18px}
@@ -274,10 +305,14 @@ select:focus-visible{outline:none;border-color:var(--ink)}
 .steps{padding:0 24px}
 .step,.step:first-child,.step:last-child{min-height:56svh}
 .rail{display:none}
+html.snap .step{scroll-snap-align:end}
+.carv .frow{grid-template-columns:minmax(0,1fr) auto}
+.carv .tr{height:30px}
+.rcpt{padding:16px 30px 22px;font-size:13px}
 .cue{display:none!important}
 .step h2{font-size:32px}}
 @media(max-width:560px){.frow{grid-template-columns:minmax(0,1fr) auto}.frow .tr{grid-column:1/-1;grid-row:2}.paper{padding:20px 30px 26px;font-size:13px;line-height:22px;background-image:repeating-linear-gradient(var(--paper) 0 66px,var(--bar) 66px 132px)}.paper::before,.paper::after{width:22px;background:radial-gradient(circle at 11px 11px,var(--desk) 4px,transparent 4.5px) 0 0/22px 22px}.paper .ln{gap:0 1.2ch}.paper .co{font-size:14px;line-height:44px;letter-spacing:.03em}.printer{height:120px}.brandplate{top:64px;left:18px}.led{top:68px}.brow{grid-template-columns:minmax(0,1fr) auto}.brow .bar{grid-column:1/-1;grid-row:2}.two{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.wordmark .ch,.home .q,.home .alt{animation:none;opacity:1;max-width:none}.teaser{animation:none;height:76px}.tape,.idle .head,.idle .led,.wordmark .cur{animation:none}.step,.drawer,.scrim,.slipgo{transition:none}.printing .head,.busy .led{animation:none}}
+@media(prefers-reduced-motion:reduce){.paper,#followBtn,#followBtn span,.ready .led{animation:none!important}.slipgo{transition:none}.scene{transition:none}.wordmark .ch,.home .q,.home .alt{animation:none;opacity:1;max-width:none}.teaser{animation:none;height:76px}.tape,.idle .head,.idle .led,.wordmark .cur{animation:none}.step,.drawer,.scrim,.slipgo{transition:none}.printing .head,.busy .led{animation:none}}
 </style>
 </head>
 <body>
@@ -302,26 +337,23 @@ select:focus-visible{outline:none;border-color:var(--ink)}
 <section class="stage slipstage" id="s-slip" aria-label="Your payslip">
 <div class="printer" id="printer2" role="img" aria-label="Printer"><span class="brandplate">PAYSLIP PRINTER</span><span class="led"></span><span class="slot"></span><span class="head"></span></div>
 <div class="slipwrap" id="slipwrap"><div class="paper" id="paper"></div></div>
-<div class="slipgo" id="slipgo"><button class="go" id="followBtn">Follow the money <span aria-hidden="true">→</span></button><div class="row"><button class="link" id="editBtn">Change the numbers</button></div></div>
+<div class="slipgo" id="slipgo"><span class="hint">Your payslip's printed. Now see where it all goes.</span><button class="go" id="followBtn">Follow the money <span aria-hidden="true">→</span></button><button class="link" id="editBtn">Change the numbers</button></div>
 </section>
 
 <section class="stage" id="s-flow" aria-label="Payflow">
 <button class="mark" id="toStart" aria-label="Back to the payslip">payflow</button>
 <div class="story">
-<div class="sticky">
-<div class="fig" id="flowFig"><svg id="flow" role="img" aria-label="One pay flowing to your bank, the ATO, your car and your super"></svg><canvas id="dots"></canvas></div>
-<div class="strip"><svg id="yr" role="slider" aria-label="Choose a pay" tabindex="0"></svg></div>
-<div class="cap"><span id="payCap"></span><span>drag to change pay</span></div>
-</div>
+<div class="sticky"><div class="scenes">
+<div class="scene on" data-s="pay"><div class="fig" id="flowFig"><svg id="flow" role="img" aria-label="One pay flowing to your bank, the ATO, your car and your super"></svg><canvas id="dots"></canvas></div></div>
+<div class="scene" data-s="car"><div class="carv" id="carVs"></div></div>
+<div class="scene" data-s="dist"><div class="dist"><svg id="dist" role="img" aria-label="Where your income sits among all Australian taxpayers"></svg></div><p class="src">Each dot is about 132,000 taxpayers. Indicative 2026–27 estimate from ATO data.</p></div>
+<div class="scene" data-s="end"><div class="rcptwrap" id="rcptWrap"><div class="rcpt" id="rcpt"></div></div></div>
+</div></div>
 <div class="steps" id="steps"></div>
 <nav class="rail" id="rail" aria-label="Story steps"></nav>
 <button class="cue" id="cue">scroll <span aria-hidden="true">↓</span></button>
 </div>
-<div class="bridge" aria-hidden="true"></div>
-<section class="chapter" id="carSec"><p class="kick2">Your car</p><h2 id="carH"></h2><p class="sub" id="carVsSub"></p><div class="fall" id="carVs"></div><h3 class="h3">Why it's cheaper</h3><p class="sub" id="carSub"></p><div class="fall" id="carFall"></div>
-<details class="more"><summary>Fine print</summary><ul class="notes" id="carNotes"></ul></details></section>
-<section class="chapter" id="distSec"><p class="kick2">You and everyone else</p><h2 id="distH"></h2><p class="sub" id="distSub"></p><div class="dist"><svg id="dist" role="img" aria-label="Where your income sits among all Australian taxpayers"></svg></div><p class="src">Each dot is 1% of Australian taxpayers, about 132,000 people, placed by taxable income. Indicative 2026–27 estimate: the latest ATO data (Taxation statistics 2023–24, table 16) moved forward three years. Each percentile grows at its own trend rate, fitted across nine years of ATO data from 2015–16 to 2023–24 (about 3.3% a year at the median, less at the bottom, more near the top). Real incomes will differ.</p></section>
-<footer class="endnote"><p>Estimates for a single Australian resident with no dependants, 2026–27 rates. Medicare levy low-income and HECS thresholds are the latest published (2025–26). Novated lease figures use the ATO statutory formula and leave out fees. Income comparison is an indicative 2026–27 estimate projected from ATO 2023–24 data, against your gross income this year. The payslip and employer are made up. General information, not financial advice. Everything is worked out in your browser: nothing you enter is saved or sent anywhere. Visits are counted with Vercel Web Analytics, which uses no cookies and never sees your numbers.</p><button class="link" id="backSlip">Back to the payslip</button></footer>
+<footer class="endnote"><p>Estimates for a single Australian resident with no dependants, 2026–27 rates. Medicare levy low-income and HECS thresholds are the latest published (2025–26). Novated lease figures use the ATO statutory formula and leave out fees. Income comparison is an indicative 2026–27 estimate projected from ATO 2023–24 data, against your gross income this year. The payslip and employer are made up. General information, not financial advice. Everything is worked out in your browser: nothing you enter is saved or sent anywhere. Visits are counted with Vercel Web Analytics, which uses no cookies and never sees your numbers.</p><ul class="notes"><li>Income comparison: Indicative 2026–27 estimate: the latest ATO data (Taxation statistics 2023–24, table 16) moved forward three years. Each percentile grows at its own trend rate, fitted across nine years of ATO data from 2015–16 to 2023–24 (about 3.3% a year at the median, less at the bottom, more near the top). Real incomes will differ.</li></ul><ul class="notes" id="carNotes"></ul><button class="link" id="backSlip">Back to the payslip</button></footer>
 </section>
 
 <div class="hdr" id="hdr"><button class="hbtn" id="openSet" hidden>edit</button><button class="vol" id="snd" aria-pressed="true" aria-label="Sound on"><span class="vl">vol</span><span class="vbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div>
@@ -461,9 +493,9 @@ $('reset').onclick=()=>{undo.push(JSON.stringify(state));state={...DEFAULT};$('u
 if(state.lease)$('leaseD').open=true;
 
 // ---- stages ----
-function show(s){stage=s;document.querySelectorAll('.stage').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));$('openSet').hidden=s!=='flow';
+function show(s){stage=s;document.documentElement.classList.remove('snap');document.querySelectorAll('.stage').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));$('openSet').hidden=s!=='flow';
  if(s==='details')$('formHome').appendChild(form);else $('formDrawer').appendChild(form);$('moreHome').appendChild($('more'));window.scrollTo(0,0)}
-function go(s){if(s!=='flow')Snd.music(false);show(s);render();if(s==='slip')printSlip()}
+function go(s){if(s!=='flow'){Snd.music(false);Snd.ambient(true)}show(s);render();if(s==='slip')printSlip()}
 $('startBtn').onclick=()=>go('details');
 {const wm=$('wordmark');wm.innerHTML=[...'payflow'].map((c,i)=>`<span class="ch" aria-hidden="true" style="--i:${i}">${c}</span>`).join('')+'<span class="cur" aria-hidden="true"></span>';
  const m=model(DEFAULT),x=m.pays.find(p=>!p.bonus)||m.pays[0];
@@ -483,7 +515,7 @@ function buildSlip(){
  const row=(d,a,cls='')=>ln(`<span>${d}</span><span class="r">${a}</span>`,cls);
  const full=(c,cls='')=>ln(`<span>${c}</span>`,'full '+cls);const gap=()=>L.push('<div class="gap"></div>');
  full('YOUR EMPLOYER PTY LTD','ctr co');
- full(`PAY ADVICE ${String(sel+1).padStart(3,'0')}  ·  ${dfmt(x.d)}`,'ctr dim');gap();
+ full(`PAY ADVICE  ·  ${({weekly:'WEEKLY',fortnightly:'FORTNIGHTLY',semimonthly:'TWICE MONTHLY',monthly:'MONTHLY'})[state.freq]}`,'ctr dim');gap();
  row(`SALARY, ${HRS[state.freq].toFixed(0)} HRS`,f2(x.reg));
  if(x.bonus)row('BONUS',f2(x.bonus));
  row('GROSS PAY',f2(x.gross),'k');gap();
@@ -498,19 +530,19 @@ function buildSlip(){
  full(`*** ${words(Math.floor(x.take))} DOLLARS ***`,'dim ctr');
  $('paper').innerHTML=L.join('');return L.length}
 function printSlip(){
- const n=buildSlip(),wrap=$('slipwrap'),p2=$('printer2'),go=$('slipgo');go.classList.remove('on');$('followBtn').disabled=false;
+ const n=buildSlip(),wrap=$('slipwrap'),p2=$('printer2'),go=$('slipgo');go.classList.remove('on');p2.classList.remove('ready');$('followBtn').disabled=false;
  if(printAnim)printAnim.cancel();wrap.getAnimations().forEach(a=>a.cancel());p2.getAnimations().forEach(a=>a.cancel());
  if(reduce||!wrap.animate){go.classList.add('on');return}
  const h=$('paper').offsetHeight;p2.classList.add('printing');
  Snd.print(n,130);printAnim=wrap.animate([{height:'0px'},{height:h+'px'}],{duration:n*130,easing:`steps(${n},end)`});
- printAnim.onfinish=()=>{p2.classList.remove('printing');go.classList.add('on');printAnim=null}}
+ printAnim.onfinish=()=>{p2.classList.remove('printing');p2.classList.add('ready');go.classList.add('on');printAnim=null}}
 
 // ---- morph ----
 const raf=()=>new Promise(r=>requestAnimationFrame(()=>r()));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 $('followBtn').onclick=async()=>{
  $('followBtn').disabled=true;
- if(reduce||!document.body.animate){show('flow');render();updateActive();Snd.music(true);return}
+ if(reduce||!document.body.animate){show('flow');render();updateActive();document.documentElement.classList.add('snap');Snd.music(true);return}
  const wrap=$('slipwrap'),p2=$('printer2'),h=wrap.offsetHeight,n=$('paper').children.length;
  $('slipgo').classList.remove('on');
  const top=p2.getBoundingClientRect().top+scrollY-24;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
@@ -522,8 +554,8 @@ $('followBtn').onclick=async()=>{
  const fl=$('s-flow');growP=0;growStart=0;$('flow').classList.add('pre');show('flow');render();
  fl.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'});
  $('steps').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:700,delay:900,easing:'ease-out',fill:'backwards'});
- await raf();growStart=performance.now();Snd.bloom();setTimeout(()=>Snd.music(true),900);
- await wait(1350);$('flow').classList.remove('pre');updateActive()};
+ await raf();growStart=performance.now();Snd.bloom();Snd.ambient(false);setTimeout(()=>Snd.music(true),900);
+ await wait(1350);$('flow').classList.remove('pre');window.scrollTo(0,0);activeI=-1;updateActive();document.documentElement.classList.add('snap')};
 let growStart=0;
 $('slipwrap').style.opacity='';
 
@@ -583,122 +615,122 @@ function frame(t){
 const fro=new ResizeObserver(()=>drawFlow());fro.observe($('flowFig'));
 flowSvg.addEventListener('click',e=>{const n=e.target.closest('[data-k]');if(!n)return;const st=[...document.querySelectorAll('.step')],i=st.findIndex(x=>x.dataset.k===n.dataset.k);if(i>=0)goStep(i)});
 
-// ---- year strip ----
-const yrSvg=$('yr');
-function drawYear(){
- const W=yrSvg.clientWidth,H=yrSvg.clientHeight;if(!W||!M)return;
- const pays=M.pays,n=pays.length,top=16,bot=18,step=W/n,bw=Math.max(1,step*(n>30?.62:.7));
- const reg=Math.max(...pays.filter(x=>!x.bonus).map(x=>x.gross)),yMax=Math.max(Math.min(Math.max(...pays.map(x=>x.gross)),reg*1.7),1),sc=(H-top-bot)/yMax;let s='<g style="mix-blend-mode:multiply">';
- pays.forEach((x,i)=>{const cx=i*step+(step-bw)/2;let y=H-bot;
-  ['take','sac','car','carp','tax','med','hecs'].forEach(k=>{const h=Math.min(x[k]*sc,y-top);if(h<=0)return;y-=h;s+=`<rect x="${cx}" y="${y}" width="${bw}" height="${h}" fill="${SW[k]}" opacity="${i===sel?1:.4}"/>`});
-  if(x.bonus)s+=`<text x="${Math.min(Math.max(cx+bw/2,24),W-24)}" y="${top-4}" text-anchor="middle" font-size="13" fill="${SW.ink}" opacity=".6" font-family="IBM Plex Mono">bonus</text>`});
- s+='</g>';const cx=sel*step+step/2;s+=`<path d="M${cx},${top-2}V${H-bot+4}" stroke="${SW.ink}" stroke-width="1.5"/>`;
- let seen=-1,c=0;pays.forEach((x,i)=>{if(x.m!==seen){seen=x.m;if(W>=560||c%3===0)s+=`<text x="${i*step+step/2}" y="${H-3}" font-size="13" fill="${SW.ink}" opacity=".5" text-anchor="${i===0?'start':'middle'}" font-family="IBM Plex Mono">${MONTHS[x.m].toLowerCase()}</text>`;c++}});
- yrSvg.innerHTML=s;yrSvg.setAttribute('aria-valuenow',sel+1);yrSvg.setAttribute('aria-valuemax',n);yrSvg.setAttribute('aria-valuemin',1)}
-let dragging=false;
-const scrubTo=e=>{const r=yrSvg.getBoundingClientRect(),i=Math.max(0,Math.min(M.p-1,Math.floor((e.clientX-r.left)/r.width*M.p)));if(i!==sel){Snd.tick();sel=i;render()}};
-yrSvg.addEventListener('pointerdown',e=>{dragging=true;yrSvg.setPointerCapture(e.pointerId);scrubTo(e)});
-yrSvg.addEventListener('pointermove',e=>{if(dragging)scrubTo(e)});
-yrSvg.addEventListener('pointerup',()=>dragging=false);
-yrSvg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();sel=Math.max(0,Math.min(M.p-1,sel+(e.key==='ArrowRight'?1:-1)));render()}});
-const yro=new ResizeObserver(()=>drawYear());yro.observe(yrSvg);
-
 // ---- story ----
 function carInfo(){const Lz=M.lease;if(!Lz.on)return null;const z=model({...state,lease:false});const pkg=M.carT+M.carpT,A=Lz.noLease,B=pkg+(M.owed-z.owed);const n=state.leaseYears,resG=Lz.res*1.1,buy=Lz.price+state.running*n,lease=B*n+resG;
- return{z,A,B,save:A-B,pkg,claw:(M.oc.hecs-z.oc.hecs)+(M.mls-z.mls),n,resG,buy,lease,vs:buy-lease}}
+ return{z,A,B,save:A-B,pkg,claw:(M.oc.hecs-z.oc.hecs)+(M.mls-z.mls),n,resG,buy,lease,vs:buy-lease,per:100/Math.max(z.keep,1)}}
+const UPS=[23087, 24646, 26161, 27611, 28938, 30265, 31551, 32743, 33928, 35114, 36228, 37291, 38351, 39415, 40483, 41561, 42652, 43716, 44808, 45913, 47008, 48095, 49007, 49987, 51032, 52103, 53174, 54241, 55293, 56353, 57445, 58539, 59633, 60718, 61817, 62904, 63996, 65081, 66158, 67275, 68387, 69525, 70681, 71825, 72994, 74192, 75420, 76678, 77900, 79160, 80439, 81739, 83048, 84410, 85795, 87189, 88574, 90014, 91507, 93017, 94554, 96138, 97768, 99412, 101150, 102879, 104761, 106699, 108725, 110777, 112956, 115268, 117667, 120097, 122640, 125246, 127871, 130492, 133011, 135512, 138543, 141792, 145310, 149126, 153250, 157806, 162787, 168176, 174098, 180541, 187837, 195533, 202218, 212364, 226288, 248151, 279456, 337739, 478851];
+const rankOf=inc=>{const r=UPS.findIndex(u=>inc<=u);return r<0?99:r};
+function stdIndex(){const i=M.pays.findIndex(x=>!x.bonus&&!x.raiseStart);return i<0?0:i}
 function stepsHtml(){
- const x=M.pays[sel],u=UNIT[state.freq],d=x.d.toLocaleDateString('en-AU',{day:'numeric',month:'long'}),out=[];
- const add=(k,h,p,kick)=>out.push(`<div class="step" data-k="${k}">${kick?`<p class="kick">${kick}</p>`:''}<h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`);
- add('',`<span class="n" style="--c:var(--ink)">${fmt(x.gross)}</span> came in on ${d}.`,'Scroll to see where it went.',`Pay ${sel+1} of ${M.p}${x.bonus?', with a bonus':''}`);
- add('take',`${N(x.take,'take')} made it to your account.`,`${Math.round(x.take/x.gross*100)}c of every dollar you earned.`);
- add('tax',`${N(x.tax,'tax')} went in income tax.`,`Your top dollars are taxed at ${pct(bracketRate(M.ti))}. Across the whole year it averages ${pct(M.oc.tax/Math.max(M.grossT,1))}.`);
- add('med',`${N(x.med,'med')} is the Medicare levy.`,'2% of taxable income, for the public health system. Most payslips lump it in with tax.');
- if(x.hecs>.5)add('hecs',`${N(x.hecs,'hecs')} paid down your HECS.`,'Repayments only count income over $67,000, and come straight off the loan balance.');
- if(x.car>.5&&CAR)add('car',`${N(x.car,'car')} paid for your car, before tax.`,CAR.save>0?`Versus paying from take-home, that saves about ${fmt(CAR.save/M.p)} a ${u}.`:'On these numbers the lease costs more than paying directly.');
- if(x.carp>.5)add('carp',`${N(x.carp,'carp')} more came from after-tax pay.`,'Petrol and hybrid cars attract fringe benefits tax. This part covers it.');
- if(x.sac>.5)add('sac',`${N(x.sac,'sac')} went to super before tax.`,`Taxed at 15% inside super instead of ${pct(bracketRate(M.ti)+.02)}.`);
- add('sg',`Your employer added ${N(x.sg,'sg')} to super.`,'On top of your pay. Since July it lands every payday.');
- if(M.mls>0)add('mls','One cost isn\u2019t on the payslip at all.',`With no hospital cover, there\u2019s a ${fmt(M.mls)} Medicare levy surcharge at tax time.`);
- add('',`That\u2019s one pay out of ${M.p} this year.`,'Drag along the strip for the others, or keep scrolling.');
+ const x=M.pays[sel],u=UNIT[state.freq],out=[];
+ const add=(sc,k,h,p,extra)=>out.push(`<div class="step" data-s="${sc}" data-k="${k}"><h2>${h}</h2>${p?`<p>${p}</p>`:''}${extra||''}</div>`);
+ add('pay','',`<span class="n" style="--c:var(--ink)">${fmt(x.gross)}</span> comes in each ${u}.`,'Scroll to see where it goes.');
+ add('pay','take',`${N(x.take,'take')} makes it to your account.`,`${Math.round(x.take/x.gross*100)}c of every dollar you earn.`);
+ add('pay','tax',`${N(x.tax,'tax')} goes in income tax.`,`Your top dollars are taxed at ${pct(bracketRate(M.ti))}. Across the year it averages ${pct(M.oc.tax/Math.max(M.grossT,1))}.`);
+ add('pay','med',`${N(x.med,'med')} is the Medicare levy.`,'2% of taxable income, for the public health system. Most payslips lump it in with tax.');
+ if(x.hecs>.5)add('pay','hecs',`${N(x.hecs,'hecs')} pays down your HECS.`,'Repayments only count income over $67,000, and come straight off the loan balance.');
+ if(x.car>.5&&CAR)add('pay','car',`${N(x.car,'car')} pays for your car, before tax.`,'');
+ if(x.carp>.5)add('pay','carp',`${N(x.carp,'carp')} more comes from after-tax pay.`,'Petrol and hybrid cars attract fringe benefits tax. This part covers it.');
+ if(x.sac>.5)add('pay','sac',`${N(x.sac,'sac')} goes to super before tax.`,`Taxed at 15% inside super instead of ${pct(bracketRate(M.ti)+.02)}.`);
+ add('pay','sg',`Your employer adds ${N(x.sg,'sg')} to super.`,'On top of your pay, every payday.');
+ if(M.mls>0)add('pay','mls','One cost isn’t on the payslip at all.',`With no hospital cover, there’s a ${fmt(M.mls)} Medicare levy surcharge at tax time.`);
+ add('pay','',`Over a year that’s ${N(M.grossT,'ink')} in, and ${N(M.takeT,'take')} take-home.`,state.bonus>0?`Including your ${kfmt(state.bonus)} bonus.`:'');
+ if(CAR){const yrs=CAR.n+(CAR.n>1?' years':' year');
+  add('car','',CAR.vs>0?`Over ${yrs}, leasing your car costs ${N(CAR.vs,'car')} less than buying it outright.`:`Over ${yrs}, buying your car outright costs ${N(-CAR.vs,'tax')} less than leasing it.`,'Either way you own it at the end and pay the running costs.');
+  add('car','',`Bought outright, each $1 of car costs you $${CAR.per.toFixed(2)} of salary.`,'Tax comes out first. Through your pay it’s $1 for $1, and the GST comes back.');
+  if(CAR.claw>1)add('car','',`HECS and the surcharge claw back ${N(CAR.claw,'hecs')} a year.`,'The car is tax free, but it still counts as income for those.')}
+ const rk=rankOf(M.grossT);
+ add('dist','','Now line up 100 Australian taxpayers by income.','Each dot is about 132,000 people.');
+ add('dist','',`You’d earn more than <span class="n" style="--c:var(--take)">${rk}</span> of them.`,`Half earn under about $79,000.${rk>=50?` You’re in the top ${100-rk}%.`:''}`);
+ add('end','','That’s where your pay goes.','Try different numbers, or start again.',`<div class="endacts"><button class="go" data-act="edit">Change the numbers</button><button class="link" data-act="again">Start again</button></div>`);
  return out.join('')}
 function renderSteps(){
  const html=stepsHtml(),box=$('steps');if(box._h===html)return;box._h=html;box.innerHTML=html;
- const st=[...box.querySelectorAll('.step')];
- $('rail').innerHTML=st.map((e,i)=>`<button data-i="${i}" aria-label="${e.querySelector('h2').textContent.replace(/"/g,'')}" style="--c:${e.dataset.k?SW[e.dataset.k]:SW.ink}"></button>`).join('');
+ const st=[...box.querySelectorAll('.step')],col={car:SW.car,dist:SW.take,end:SW.ink};
+ $('rail').innerHTML=st.map((e,i)=>`<button data-i="${i}" aria-label="${e.querySelector('h2').textContent.replace(/"/g,'')}" style="--c:${e.dataset.k?SW[e.dataset.k]:col[e.dataset.s]||SW.ink}"></button>`).join('');
  activeI=-1;updateActive()}
-let activeI=-1;
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='edit')openD();else go('upload')});
+let activeI=-1,scene='pay',seen={};
 const lineY=()=>innerHeight*(matchMedia('(max-width:860px)').matches?.8:.5);
+function setScene(sc){if(sc===scene&&seen[sc])return;scene=sc;document.querySelectorAll('.scene').forEach(e=>e.classList.toggle('on',e.dataset.s===sc));
+ if(!seen[sc]){seen[sc]=true;if(sc==='dist')drawDist(true);if(sc==='end')printRcpt()}}
 function updateActive(){
  if(stage!=='flow')return;const st=[...document.querySelectorAll('.step')];if(!st.length)return;
  const y=lineY();let best=0,bd=1e9;st.forEach((e,i)=>{const r=e.getBoundingClientRect();const d=r.top<=y&&r.bottom>=y?0:Math.min(Math.abs(r.top-y),Math.abs(r.bottom-y));if(d<bd){bd=d;best=i}});
  if(best===activeI)return;if(activeI>=0)Snd.blip(best);activeI=best;
  st.forEach((e,i)=>e.classList.toggle('on',i===best));
  document.querySelectorAll('#rail button').forEach((b,i)=>b.classList.toggle('on',i===best));
- const k=st[best].dataset.k||null;if(k!==hl){hl=k;drawFlow();drawYear()}
+ setScene(st[best].dataset.s);
+ const k=st[best].dataset.k||null;if(k!==hl){hl=k;drawFlow()}
  $('cue').classList.toggle('gone',best>0)}
-function goStep(i){const st=document.querySelectorAll('.step');i=Math.max(0,Math.min(st.length-1,i));const r=st[i].getBoundingClientRect();
+let lockUntil=0;
+function goStep(i){const st=document.querySelectorAll('.step');i=Math.max(0,Math.min(st.length-1,i));const r=st[i].getBoundingClientRect();lockUntil=performance.now()+700;
  window.scrollTo({top:scrollY+r.top+r.height/2-lineY(),behavior:reduce?'auto':'smooth'})}
-let sTick=false;addEventListener('scroll',()=>{if(sTick)return;sTick=true;requestAnimationFrame(()=>{sTick=false;updateActive();{const b=$('steps').getBoundingClientRect().bottom,o=Math.max(0,Math.min(1,(b-innerHeight*.25)/(innerHeight*.45)));document.querySelector('.sticky').style.opacity=stage==='flow'?o.toFixed(3):'';}$('rail').classList.toggle('on',stage==='flow'&&$('steps').getBoundingClientRect().bottom>innerHeight*.6)})},{passive:true});
+let sTick=false;addEventListener('scroll',()=>{if(sTick)return;sTick=true;requestAnimationFrame(()=>{sTick=false;updateActive();$('rail').classList.toggle('on',stage==='flow'&&$('steps').getBoundingClientRect().bottom>innerHeight*.6)})},{passive:true});
 addEventListener('resize',()=>{activeI=-1;updateActive()});
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goStep(+b.dataset.i)});
 $('cue').addEventListener('click',()=>goStep(1));
 document.addEventListener('keydown',e=>{if(stage!=='flow'||e.target.closest('input,select,textarea,.drawer'))return;
- if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();goStep(activeI+1)}else if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();goStep(activeI-1)}});
+ if(e.key==='ArrowDown'||e.key==='j'||e.key==='PageDown'||(e.key===' '&&!e.shiftKey)){if(activeI<document.querySelectorAll('.step').length-1){e.preventDefault();goStep(activeI+1)}}
+ else if(e.key==='ArrowUp'||e.key==='k'||e.key==='PageUp'){if(inStory()){e.preventDefault();goStep(activeI-1)}}});
+// wheel: one notch = one step while in the story
+const inStory=()=>{const r=$('steps').getBoundingClientRect();return r.bottom>innerHeight*.55};
+let wAcc=0,wLast=0;
+addEventListener('wheel',e=>{if(stage!=='flow'||e.ctrlKey||$('drawer').classList.contains('on'))return;const n=document.querySelectorAll('.step').length;
+ if(!inStory()){if(e.deltaY<0&&$('steps').getBoundingClientRect().bottom>-innerHeight*.2){e.preventDefault();goStep(n-1)}return}
+ if(e.deltaY>0&&activeI>=n-1)return;if(e.deltaY<0&&activeI<=0)return;
+ e.preventDefault();const t=performance.now();if(t-wLast>220)wAcc=0;wLast=t;if(t<lockUntil)return;wAcc+=e.deltaY;
+ if(Math.abs(wAcc)>=30){goStep(activeI+(wAcc>0?1:-1));wAcc=0}},{passive:false});
 function renderCar(){
- $('carSec').style.display=CAR?'':'none';if(!CAR)return;const Lz=M.lease,z=CAR.z;
- const per=100/Math.max(z.keep,1),gst=CAR.A-CAR.pkg,tax=(z.oc.tax-M.oc.tax)+(z.oc.med-M.oc.med),claw=(M.oc.hecs-z.oc.hecs)+(M.mls-z.mls);
- const yrs=CAR.n+(CAR.n>1?' years':' year');
- $('carH').innerHTML=CAR.vs>0?`Over ${yrs}, leasing this car costs you ${N(CAR.vs,'car')} less than buying it outright.`:`Over ${yrs}, buying this car outright costs ${N(-CAR.vs,'tax')} less than leasing it.`;
- $('carVsSub').textContent=`Either way you own the car at the end and pay the running costs. Buying outright uses money you\u2019ve already paid tax on.`;
+ if(!CAR){$('carNotes').innerHTML='';return}const Lz=M.lease,yrs=CAR.n+(CAR.n>1?' years':' year');
  const vx=Math.max(CAR.buy,CAR.lease,1),V=v=>v/vx*100,run=state.running*CAR.n;
- const vrow=(t,segs,tot,cls)=>`<div class="frow${cls||''}"><span>${t}</span><div class="tr">${segs.map(([l,w,c,o,h])=>`<i style="left:${V(l)}%;width:${V(w)}%;background:${h?`repeating-linear-gradient(45deg,${c} 0 3px,transparent 3px 7px)`:c};opacity:${o}"></i>`).join('')}</div><b>${fmt(tot)}</b></div>`;
- $('carVs').innerHTML=vrow('Buy it outright',[[0,Lz.price,SW.ink,.55],[Lz.price,run,SW.ink,.25]],CAR.buy)+vrow('Novated lease',[[0,CAR.B*CAR.n,SW.car,1],[CAR.B*CAR.n,CAR.resG,SW.car,.45,1]],CAR.lease)+
-  `<div class="frow key"><span></span><div class="keys"><span><i style="background:${SW.ink};opacity:.55"></i>car price</span><span><i style="background:${SW.ink};opacity:.25"></i>running costs, ${yrs}</span><span><i style="background:${SW.car}"></i>taken from your pay, ${yrs}</span><span><i style="background:repeating-linear-gradient(45deg,${SW.car} 0 3px,transparent 3px 7px)"></i>residual to own it</span></div><b></b></div>`;
- $('carSub').innerHTML=`From take-home, each $1 of car costs about <b>$${per.toFixed(2)}</b> of salary, because tax comes out first. Through your pay it\u2019s $1 for $1, and the leasing company claims back the GST.`;
- const mx=Math.max(CAR.A,CAR.B+Math.max(0,claw),1),P=v=>v/mx*100;
- const rows=[['Same costs, paid from take-home',0,CAR.A,SW.ink,.28,fmt(CAR.A)],['No GST',CAR.A-gst,gst,SW.car,.35,'\u2212'+fmt(gst),1],['No tax on that money',CAR.A-gst-tax,tax,SW.car,.35,'\u2212'+fmt(tax),1]];
- if(claw>1)rows.push(['HECS and surcharge claw back',CAR.A-gst-tax,claw,SW.hecs,.7,'+'+fmt(claw)]);
- rows.push(['What it really costs you',0,CAR.B,SW.car,1,fmt(CAR.B),0,1]);
- $('carFall').innerHTML=rows.map(([t,l,w,c,o,v,hatch,tot])=>`<div class="frow${tot?' tot':''}"><span>${t}</span><div class="tr"><i style="left:${P(l)}%;width:${P(w)}%;background:${c};opacity:${o};${hatch?`background:repeating-linear-gradient(45deg,${c} 0 3px,transparent 3px 7px);opacity:.8`:''}"></i></div><b>${v}</b></div>`).join('');
- const notes=[`${state.leaseYears}-year lease at ${state.leaseRate}% interest with the ATO minimum residual of about ${fmt(Lz.res)}, plus GST when you pay it out. Lease years are estimated from this year\u2019s pay.`,`Buying outright also means ${fmt(Lz.price)} leaves your savings on day one. If that money would otherwise earn interest or sit in an offset, the lease looks even better.`];
- if(Lz.evOk)notes.push('The claw back happens because an electric car is tax free but still counts as a fringe benefit, and that\u2019s added back when working out HECS and the surcharge.','Electric cars under $91,661 stay fully exempt if the lease starts before 1 April 2027. After that, the Budget plans a 25% discount for cars over $75,000.');
- else notes.push(state.carType==='ev'?'Over $91,661 an electric car loses the exemption, so it\u2019s treated like a petrol car.':'Petrol and hybrid cars attract fringe benefits tax, so part of the cost is paid after tax.');
+ const vrow=(t,segs,tot)=>`<div class="frow"><span>${t}</span><div class="tr">${segs.map(([l,w,c,o,h])=>`<i style="left:${V(l)}%;width:${V(w)}%;background:${h?`repeating-linear-gradient(45deg,${c} 0 3px,transparent 3px 7px)`:c};opacity:${o}"></i>`).join('')}</div><b>${fmt(tot)}</b></div>`;
+ $('carVs').innerHTML=`<p class="slab">Owning a ${fmt(Lz.price)} car for ${yrs}</p>`+vrow('Buy it outright',[[0,Lz.price,SW.ink,.55],[Lz.price,run,SW.ink,.25]],CAR.buy)+vrow('Novated lease',[[0,CAR.B*CAR.n,SW.car,1],[CAR.B*CAR.n,CAR.resG,SW.car,.45,1]],CAR.lease)+
+  `<div class="keys"><span><i style="background:${SW.ink};opacity:.55"></i>car price</span><span><i style="background:${SW.ink};opacity:.25"></i>running costs</span><span><i style="background:${SW.car}"></i>taken from your pay</span><span><i style="background:repeating-linear-gradient(45deg,${SW.car} 0 3px,transparent 3px 7px)"></i>residual to own it</span></div>`;
+ const notes=[`Novated lease: ${state.leaseYears}-year lease at ${state.leaseRate}% with the ATO minimum residual of about ${fmt(Lz.res)}, plus GST when you pay it out. Lease years are estimated from this year’s pay. Buying outright also means ${fmt(Lz.price)} leaves your savings on day one.`];
+ if(Lz.evOk)notes.push('Electric cars under $91,661 stay fully exempt from fringe benefits tax if the lease starts before 1 April 2027. After that, the Budget plans a 25% discount for cars over $75,000.');
  $('carNotes').innerHTML=notes.map(n=>`<li>${n}</li>`).join('')}
-const UPS=[23087, 24646, 26161, 27611, 28938, 30265, 31551, 32743, 33928, 35114, 36228, 37291, 38351, 39415, 40483, 41561, 42652, 43716, 44808, 45913, 47008, 48095, 49007, 49987, 51032, 52103, 53174, 54241, 55293, 56353, 57445, 58539, 59633, 60718, 61817, 62904, 63996, 65081, 66158, 67275, 68387, 69525, 70681, 71825, 72994, 74192, 75420, 76678, 77900, 79160, 80439, 81739, 83048, 84410, 85795, 87189, 88574, 90014, 91507, 93017, 94554, 96138, 97768, 99412, 101150, 102879, 104761, 106699, 108725, 110777, 112956, 115268, 117667, 120097, 122640, 125246, 127871, 130492, 133011, 135512, 138543, 141792, 145310, 149126, 153250, 157806, 162787, 168176, 174098, 180541, 187837, 195533, 202218, 212364, 226288, 248151, 279456, 337739, 478851];
-let distSeen=false;
-function renderDist(){
- const inc=M.grossT;let rank=UPS.findIndex(u=>inc<=u);if(rank<0)rank=99;const more=rank;
- $('distH').innerHTML=`Line up 100 Australian taxpayers by income, and you\u2019d earn more than ${N(more,'take').replace('$','')} of them.`;
- $('distSub').textContent=more>=50?`Half of them earn under about $79,000. Your ${fmt(inc)} puts you in the top ${100-more}%.`:`Half of them earn under about $79,000. Your ${fmt(inc)} sits in the bottom half.`;
- drawDist(rank)}
-function drawDist(rank){
- const sv=$('dist'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+function drawDist(anim){
+ const sv=$('dist'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!M)return;const rank=rankOf(M.grossT);
  const binW=10000,maxX=250000,nb=maxX/binW+1,lm=4,rm=4,top=34,bot=40,cw=(W-lm-rm)/nb;
  const bins=Array.from({length:nb},()=>[]);
  UPS.concat([999999]).forEach((u,i)=>{const lo=i?UPS[i-1]:0,mid=i===99?500000:i===0?15000:(lo+u)/2;bins[Math.min(nb-1,Math.floor(mid/binW))].push(i)});
  const tall=Math.max(...bins.map(b=>b.length)),r=Math.min(cw*.42,(H-top-bot)/tall*.45),gap=r*2.2;
- const anim=!distSeen&&!reduce;let s='',you=null;
+ anim=anim&&!reduce;let s='',you=null;
  bins.forEach((b,bi)=>{const cx=lm+bi*cw+cw/2;b.forEach((pi,j)=>{const cy=H-bot-r-j*gap,me=pi===rank,below=pi<rank;
   if(me)you={cx,cy};s+=`<circle class="${anim?'dot-in':''}" style="animation-delay:${(bi*40+j*25)}ms" cx="${cx}" cy="${cy}" r="${me?r*1.35:r}" fill="${me?SW.take:below?SW.take:SW.ink}" fill-opacity="${me?1:below?.35:.16}"/>`})});
  [0,50000,100000,150000,200000,250000].forEach(v=>{const x=lm+(v/binW)*cw;s+=`<text x="${Math.min(Math.max(x,14),W-30)}" y="${H-12}" font-size="13" text-anchor="${v===0?'start':'middle'}" fill="${SW.ink}" opacity=".55" font-family="IBM Plex Mono">${v===250000?'$250k+':v?'$'+v/1000+'k':'$0'}</text>`});
- const mx=lm+(UPS[49]/binW)*cw,rt=rank>=50;s=`<path d="M${mx},${top-6}V${H-bot+4}" stroke="${SW.ink}" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="${mx+6}" y="${top+4}" font-size="13" fill="${SW.ink}" opacity=".6" font-family="IBM Plex Mono">median</text>`+s;
+ const mx=lm+(UPS[49]/binW)*cw;s=`<path d="M${mx},${top-6}V${H-bot+4}" stroke="${SW.ink}" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="${mx+6}" y="${top+4}" font-size="13" fill="${SW.ink}" opacity=".6" font-family="IBM Plex Mono">median</text>`+s;
  if(you){const lx=Math.min(Math.max(you.cx,40),W-40),ly=lx>mx-30&&lx<mx+90?top+40:top+12;s+=`<path d="M${you.cx},${you.cy-r*1.6}L${lx},${ly+6}" stroke="${SW.take}"/><text x="${lx}" y="${ly}" text-anchor="middle" font-size="18" font-weight="700" font-family="Doto,monospace" fill="${SW.take}">you</text>`}
  sv.innerHTML=s}
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&!distSeen&&M){drawDist(UPS.findIndex(u=>M.grossT<=u)<0?99:UPS.findIndex(u=>M.grossT<=u));distSeen=true}},{threshold:.35}).observe($('dist'));
-const dro=new ResizeObserver(()=>{if(M&&distSeen)renderDist()});dro.observe($('dist'));
+const dro=new ResizeObserver(()=>{if(M&&seen.dist)drawDist(false)});dro.observe($('dist'));
+function rcptHtml(){
+ const T=k=>M.pays.reduce((a,p)=>a+p[k],0),L=[],row=(a,b,c='')=>L.push(`<div class="rl ${c}"><span>${a}</span><span>${b}</span></div>`),gap=()=>L.push('<div class="rg"></div>');
+ L.push('<div class="rl ctr k">YOUR YEAR</div>');gap();
+ row('GROSS INCOME',f2(M.grossT),'k');
+ if(T('car')+T('carp')>0)row('NOVATED LEASE',f2(-(T('car')+T('carp'))));
+ if(T('sac')>0)row('SALARY SACRIFICE',f2(-T('sac')));
+ row('INCOME TAX',f2(-T('tax')));row('MEDICARE LEVY',f2(-T('med')));
+ if(state.hecs)row('HELP',f2(-T('hecs')));gap();
+ row('TAKE-HOME',f2(M.takeT),'k big');gap();
+ row('EMPLOYER SUPER',f2(M.sgT),'dim');
+ if(M.mls>0)row('SURCHARGE AT TAX TIME',f2(-M.mls),'dim');
+ row('YOU\u2019RE IN THE TOP',`${100-rankOf(M.grossT)}%`,'dim');gap();gap();
+ return L.join('')+'<div class="rstamp">THAT’S YOUR PAY</div>'}
+function fitRcpt(){const w=$('rcptWrap'),sc=w.parentNode,h=$('rcpt').offsetHeight,avail=sc.clientHeight-8;const k=Math.min(1,avail/Math.max(h,1));w.style.transform=k<1?`scale(${k.toFixed(3)})`:'';w.style.transformOrigin='50% 50%'}
+new ResizeObserver(()=>fitRcpt()).observe(document.querySelector('.scene[data-s=end]'));
+function printRcpt(){const w=$('rcptWrap'),r=$('rcpt');r.innerHTML=rcptHtml();fitRcpt();if(reduce||!w.animate)return;const h=r.offsetHeight,n=r.children.length;
+ Snd.print(Math.min(n,12),110);w.animate([{height:'0px'},{height:h+'px'}],{duration:n*110,easing:`steps(${n},end)`})}
 
 // ---- render ----
-let slipLocked=false;
 function render(){
- M=model(state);sel=Math.min(sel,M.p-1);syncInputs();
- if(stage==='upload'||stage==='details')sel=slipIndex();
+ M=model(state);sel=stdIndex();syncInputs();
  if(stage==='slip'){buildSlip();return}
  if(stage!=='flow')return;
  CAR=carInfo();const x=M.pays[sel];
- $('payCap').textContent=`pay ${sel+1} of ${M.p} · ${x.d.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}`;
  target={gross:x.gross,sg:x.sg,sac:x.sac,car:x.car,carp:x.carp,take:x.take,tax:x.tax,med:x.med,hecs:x.hecs,mls:M.mls/M.p};
  if(!shown||reduce)shown={...target};
- renderSteps();drawFlow();drawYear();renderCar();if(distSeen)renderDist();else{const inc=M.grossT;let rank=UPS.findIndex(u=>inc<=u);if(rank<0)rank=99;$('distH').innerHTML=`Line up 100 Australian taxpayers by income, and you\u2019d earn more than ${N(rank,'take').replace('$','')} of them.`;$('distSub').textContent=rank>=50?`Half of them earn under about $79,000. Your ${fmt(inc)} puts you in the top ${100-rank}%.`:`Half of them earn under about $79,000. Your ${fmt(inc)} sits in the bottom half.`}}
+ renderSteps();drawFlow();renderCar();if(seen.dist)drawDist(false);if(seen.end){$('rcpt').innerHTML=rcptHtml();fitRcpt()}}
 
 // ---- drawer ----
 function openD(){$('drawer').classList.add('on');$('drawer').setAttribute('aria-hidden','false');$('scrim').classList.add('on')}
@@ -709,7 +741,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 // ---- sound ----
 const store={get:(k,d)=>{try{const v=localStorage.getItem('pf-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('pf-'+k,JSON.stringify(v))}catch(e){}}};
 const Snd=(()=>{
- let ctx=null,an=null,fd=null,master,fx,mus,musF,nb,on=store.get('snd',true),mode='lofi',playing=false,timer=0,nextT=0,step=0,bed=null,own=null,ownURL=null;
+ let amb=null,ctx=null,an=null,fd=null,master,fx,mus,musF,nb,on=store.get('snd',true),mode='lofi',playing=false,timer=0,nextT=0,step=0,bed=null,own=null,ownURL=null;
  const init=()=>{if(ctx){if(ctx.state==='suspended')ctx.resume();return true}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   ctx=new AC();master=ctx.createGain();master.gain.value=on?1:0;an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.7;master.connect(an);an.connect(ctx.destination);fd=new Uint8Array(an.frequencyBinCount);
   fx=ctx.createGain();fx.gain.value=.9;fx.connect(master);
@@ -748,6 +780,10 @@ const Snd=(()=>{
   lift(){if(!on)return;ready().then(()=>{const t=now();thunk(t,.18);tone(t+.06,1800,.06,{type:'square',g:.025});tone(t+.14,1350,.08,{type:'square',g:.025})}).catch(()=>{})},
   level(){if(!an||!on||ctx.state!=='running')return null;an.getByteFrequencyData(fd);return fd},
   bloom(){if(!on||!init())return;const t=now();[349.23,440,523.25,659.25].forEach((f,i)=>tone(t+i*.09,f,1.6,{type:'triangle',g:.035,a:.02}))},
+  ambient(start){if(!init())return;if(start){if(amb||!on&&false)return;const g=ctx.createGain(),f=ctx.createBiquadFilter(),lf=ctx.createOscillator(),lg=ctx.createGain();g.gain.value=0;f.type='lowpass';f.frequency.value=650;f.Q.value=.7;lf.frequency.value=.06;lg.gain.value=220;lf.connect(lg);lg.connect(f.frequency);f.connect(g);g.connect(master);
+    const os=[87.31,130.81,220,261.63].map((fr,i)=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type='triangle';o.frequency.value=fr;o.detune.value=(i%2?5:-5);og.gain.value=[.5,.35,.18,.1][i];o.connect(og);og.connect(f);o.start();return o});
+    const nz=ctx.createBufferSource(),nf=ctx.createBiquadFilter(),ng=ctx.createGain();nz.buffer=nb;nz.loop=true;nf.type='lowpass';nf.frequency.value=1400;ng.gain.value=.05;nz.connect(nf);nf.connect(ng);ng.connect(g);nz.start();lf.start();
+    g.gain.linearRampToValueAtTime(.07,now()+3.5);amb={g,stop:[...os,nz,lf]}}else{if(!amb)return;const a=amb;amb=null;a.g.gain.cancelScheduledValues(now());a.g.gain.setValueAtTime(a.g.gain.value,now());a.g.gain.linearRampToValueAtTime(0,now()+1.2);setTimeout(()=>a.stop.forEach(o=>{try{o.stop()}catch(e){}}),1400)}},
   music(start){if(!init())return;if(start){if(mode==='own'&&own){own.muted=!on;own.play().catch(()=>{});return}if(mode!=='lofi'||playing)return;playing=true;nextT=now()+.1;step=0;
     mus.gain.cancelScheduledValues(now());mus.gain.setValueAtTime(mus.gain.value,now());mus.gain.linearRampToValueAtTime(.55,now()+2.5);
     bed=ctx.createBufferSource();bed.buffer=nb;bed.loop=true;const bf=ctx.createBiquadFilter(),bg=ctx.createGain();bf.type='bandpass';bf.frequency.value=3200;bf.Q.value=.6;bg.gain.value=.012;bed.connect(bf);bf.connect(bg);bg.connect(mus);bed.start();
@@ -767,7 +803,7 @@ const Snd=(()=>{
    if(Math.random()<.12)noise(t+Math.random()*sp,.004,{type:'highpass',f:2000,g:.05,bus:mus});
    nextT+=sp;step++}}
  return api})();
-document.addEventListener('pointerdown',()=>Snd.wake(),{once:true});
+const firstTouch=()=>{Snd.wake();if(stage!=='flow')Snd.ambient(true);removeEventListener('pointerdown',firstTouch);removeEventListener('keydown',firstTouch)};addEventListener('pointerdown',firstTouch);addEventListener('keydown',firstTouch);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('#rail')&&b.id!=='snd'&&b.id!=='followBtn'&&b.id!=='example'&&!b.closest('#feedPrinter'))Snd.click()});
 const barEls=[...document.querySelectorAll('#snd .vbars i')];
 function meter(){const d=Snd.level();barEls.forEach((b,i)=>{let v=.15+i*.05;if(d){const lo=[1,3,6,10,16,26][i],hi=[3,6,10,16,26,44][i];let m=0;for(let k=lo;k<hi;k++)m=Math.max(m,d[k]);v=Math.max(.12,m/255)}b.style.setProperty('--h',v.toFixed(2))});requestAnimationFrame(meter)}
@@ -779,7 +815,7 @@ sndUI();
 
 // ---- boot ----
 function start(d){if(d&&d.state)state={...DEFAULT,...d.state};readSw();$('formDrawer').appendChild(form);$('moreHome').appendChild($('more'));render();if(d&&typeof d.sel==='number')sel=d.sel;
- if(d&&d.stage&&d.stage!=='upload'){if(d.stage==='flow'){show('flow');render()}else go(d.stage)}
+ if(d&&d.stage&&d.stage!=='upload'){if(d.stage==='flow'){show('flow');render();document.documentElement.classList.add('snap')}else go(d.stage)}
  if(!reduce)requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({state,sel,stage}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
