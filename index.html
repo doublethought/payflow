@@ -670,7 +670,7 @@ function setScene(sc){if(sc===scene&&seen[sc])return;scene=sc;document.querySele
 function updateActive(){
  if(stage!=='flow')return;const st=[...document.querySelectorAll('.step')];if(!st.length)return;
  const y=lineY();let best=0,bd=1e9;st.forEach((e,i)=>{const r=e.getBoundingClientRect();const d=r.top<=y&&r.bottom>=y?0:Math.min(Math.abs(r.top-y),Math.abs(r.bottom-y));if(d<bd){bd=d;best=i}});
- if(best===activeI)return;if(activeI>=0)Snd.blip(best);activeI=best;
+ if(best===activeI)return;if(activeI>=0){const ns=st[best].dataset.s;ns!==scene?Snd.chapter(ns):Snd.page(best>activeI)}activeI=best;
  st.forEach((e,i)=>e.classList.toggle('on',i===best));
  document.querySelectorAll('#rail button').forEach((b,i)=>b.classList.toggle('on',i===best));
  setScene(st[best].dataset.s);
@@ -783,7 +783,9 @@ const Snd=(()=>{
   toggle(){on=!on;store.set('snd',on);if(init())master.gain.setTargetAtTime(on?1:0,now(),.05);if(own)own.muted=!on;return on},
   tick(){if(!on||!init())return;const t=now();tone(t,1500,.035,{g:.05});tone(t,3000,.02,{g:.02})},
   click(){if(!on||!init())return;const t=now();noise(t,.03,{f:1800,q:1.5,g:.08});tone(t,900,.04,{g:.03})},
-  blip(i){if(!on||!init())return;const sc=[349.23,392,440,523.25,587.33,698.46,783.99,880,1046.5,1174.66,1396.91];const t=now(),f=sc[i%sc.length];tone(t,f,.6,{type:'triangle',g:.06,a:.01});tone(t,f*2,.3,{g:.015})},
+  page(dn){if(!on||!init())return;const t=now();noise(t,.06,{type:'bandpass',f:dn?1500:1800,q:.8,g:.022,a:.008});tone(t+.004,dn?300:340,.06,{g:.014})},
+  chapter(sc){if(!on||!init())return;const t=now(),r={pay:261.63,car:293.66,dist:329.63,end:392}[sc]||261.63;noise(t,.12,{type:'bandpass',f:1400,q:.7,g:.02,a:.02});[1,1.5,2].forEach((m,i)=>tone(t+.03+i*.05,r*m,1.1,{g:.012-i*.003,a:.04}))},
+  blip(i){if(!on||!init())return;const sc=[349.23,392,440,523.25,587.33,698.46,783.99,880,1046.5,1174.66,1396.91];const t=now(),f=sc[i%sc.length];tone(t,f,.5,{g:.03,a:.012});tone(t,f*2,.25,{g:.007})},
   whirr(dur){if(!on||!init())return;const t=now();noise(t,dur,{type:'lowpass',f:700,g:.05,a:.2});for(let k=0;k<dur/.18;k++)thunk(t+k*.18,.08);tone(t+dur-.25,660,.3,{g:.014,a:.01});tone(t+dur-.1,880,.4,{g:.012,a:.01})},
   print(n,ms){if(!on)return;ready().then(()=>{const t=now()+.02,s=ms/1000;motor(t,n*s,.03);for(let i=0;i<n;i++)line(t+i*s,s*.7,i%2)}).catch(()=>{})},
   feed(n,ms){if(!on)return;ready().then(()=>{const t=now()+.02,d=ms/1000;motor(t,d,.03);noise(t,d,{type:'lowpass',f:650,g:.022,a:.08});for(let k=0;k<d/.09;k++)lf(t+k*.09)}).catch(()=>{})},
